@@ -1,5 +1,9 @@
-// Локально бэкенд крутится на 127.0.0.1:8000; в проде через ALB можно сделать ""
-const API_BASE = "http://127.0.0.1:8000";
+const IS_LOCAL =
+  window.location.hostname === "127.0.0.1" ||
+  window.location.hostname === "localhost";
+
+// Локально бэкенд слушает 127.0.0.1:8000; через ALB запросы идут на тот же адрес по /api/...
+const API_BASE = IS_LOCAL ? "http://127.0.0.1:8000" : "";
 
 const form = document.getElementById("note-form");
 const formTitle = document.getElementById("form-title");
@@ -93,18 +97,17 @@ form.addEventListener("submit", async (e) => {
   };
   if (!payload.title) return;
 
-  if (id) {
-    await fetch(`${API_BASE}/api/notes/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  } else {
-    await fetch(`${API_BASE}/api/notes`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+  const url = id ? `${API_BASE}/api/notes/${id}` : `${API_BASE}/api/notes`;
+  const method = id ? "PUT" : "POST";
+
+  const res = await fetch(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    alert("Ошибка при сохранении заметки");
+    return;
   }
 
   resetForm();
@@ -112,7 +115,11 @@ form.addEventListener("submit", async (e) => {
 });
 
 async function removeNote(id) {
-  await fetch(`${API_BASE}/api/notes/${id}`, { method: "DELETE" });
+  const res = await fetch(`${API_BASE}/api/notes/${id}`, { method: "DELETE" });
+  if (!res.ok) {
+    alert("Ошибка при удалении заметки");
+    return;
+  }
   await loadAndRender();
 }
 
