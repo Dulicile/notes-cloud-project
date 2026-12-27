@@ -1,0 +1,7 @@
+cloud_id            = "b1gxxxxxxxxxxxxxxx"
+folder_id           = "b1gyyyyyyyyyyyyyyy"
+zone                = "ru-central1-a"
+project_name        = "notes-cloud"
+ssh_public_key_path = "~/.ssh/id_ed25519.pub"
+repo_url            = "https://gitlab.example.com/team/project.git"
+repo_branch         = "main"
