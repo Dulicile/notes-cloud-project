@@ -221,9 +221,10 @@ resource "yandex_alb_backend_group" "backend_bg" {
 resource "yandex_alb_backend_group" "frontend_bg" {
   name = "${var.project_name}-static-bg"
 
-  stream_backend {
+  http_backend {
     name             = "object-storage-static"
     weight           = 1
+    port             = 8000
     target_group_ids = [yandex_alb_target_group.backend_tg.id]
   }
 }
