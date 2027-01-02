@@ -43,13 +43,23 @@ def _ydb_enabled() -> bool:
     return bool(YDB_ENDPOINT and YDB_DATABASE)
 
 
+def _normalize_ydb_endpoint(endpoint: str) -> str:
+    ep = endpoint.strip()
+    if not ep:
+        return ""
+    if ep.startswith(("grpc://", "grpcs://")):
+        return ep
+    return f"grpcs://{ep}"
+
+
+
 def _init_ydb() -> None:
     global _driver, _pool
     if not _ydb_enabled():
         return
 
     driver_config = ydb.DriverConfig(
-        endpoint=YDB_ENDPOINT,
+        endpoint=_normalize_ydb_endpoint(YDB_ENDPOINT),
         database=YDB_DATABASE,
         credentials=ydb.credentials_from_env_variables(),
     )
