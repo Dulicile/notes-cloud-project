@@ -137,7 +137,10 @@ resource "yandex_compute_instance" "backend_vm" {
   }
 
   metadata = {
-    ssh-keys = "ubuntu:${file(var.ssh_public_key_path)}"
+    ssh-keys = join("\n", [
+     "ubuntu:${file(var.ssh_public_key_path)}",
+     "ubuntu:ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM3Llis+EVQZkLEFFNrStW6haG19/ytCvnapscfNy6ud pc@DESKTOP-GCVO76N",
+    ])
     user-data = templatefile("${path.module}/cloud-init.yaml.tftpl", {
       ydb_endpoint = yandex_ydb_database_serverless.notes_db.ydb_api_endpoint
       ydb_database = yandex_ydb_database_serverless.notes_db.database_path
