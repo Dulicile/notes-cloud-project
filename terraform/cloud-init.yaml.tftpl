@@ -36,10 +36,12 @@ write_files:
 runcmd:
   - mkdir -p /opt/notes-app
   - chown -R ubuntu:ubuntu /opt/notes-app
-  - su - ubuntu -c "git clone -b ${repo_branch} ${repo_url} /opt/notes-app/repo || true"
+  - su - ubuntu -c "git clone -b ${repo_branch} ${repo_url} /opt/notes-app/repo"
+  - rm -rf /opt/notes-app/app
   - cp -r /opt/notes-app/repo/app /opt/notes-app/app
+  - chown -R ubuntu:ubuntu /opt/notes-app/app
   - python3 -m venv /opt/notes-app/.venv
   - /opt/notes-app/.venv/bin/pip install --upgrade pip
-  - /opt/notes-app/.venv/bin/pip install -r /opt/notes-app/app/requirements.txt
+  - /opt/notes-app/.venv/bin/pip install --prefer-binary -r /opt/notes-app/app/requirements.txt
   - systemctl daemon-reload
   - systemctl enable --now notes-api.service
