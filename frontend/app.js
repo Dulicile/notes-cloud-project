@@ -2,8 +2,13 @@ const IS_LOCAL =
   window.location.hostname === "127.0.0.1" ||
   window.location.hostname === "localhost";
 
-// Локально бэкенд слушает 127.0.0.1:8000; через ALB запросы идут на тот же адрес по /api/...
-const API_BASE = IS_LOCAL ? "http://127.0.0.1:8000" : "";
+const ALB_ORIGIN = "http://46.21.244.57";
+const API_BASE = IS_LOCAL
+  ? "http://127.0.0.1:8000"
+  : window.location.origin === ALB_ORIGIN
+    ? ""
+    : ALB_ORIGIN;
+
 
 const form = document.getElementById("note-form");
 const formTitle = document.getElementById("form-title");
